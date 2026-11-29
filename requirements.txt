@@ -1,0 +1,6 @@
+google-genai
+ollama
+pillow
+pydantic
+python-dotenv
+streamlit
