@@ -9,6 +9,7 @@ from src.config import DEFAULT_PROVIDER
 from src.image_utils import validate_and_prepare_image
 from src.providers import get_provider
 from src.extractor import extract_structured_data
+from src.ocr_verifier import verify_with_ocr
 from src.database import (
     init_db,
     ensure_session,
@@ -133,6 +134,16 @@ st.markdown(
         font-size: 12.5px;
         font-weight: 500;
     }
+    .warn-banner {
+        margin-top: 12px;
+        background: #FFFBEB;
+        border: 1px solid #FDE68A;
+        color: #92400E;
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 12.5px;
+        font-weight: 500;
+    }
     [data-testid="stChatMessage"] {
         background: #FFFFFF;
         border: 1px solid #ECEEF5;
@@ -213,6 +224,36 @@ def start_new_chat():
     st.session_state.active_images = []
 
 
+def render_verification_block(verification: dict | None, provider: str, timestamp: str, cache_tag: str):
+    """OCR çapraz kontrol sonucunu ve güven etiketini çizer."""
+    if not verification:
+        st.markdown(
+            f'<div class="verify-banner">✅ Görsel ve Metin Kanıt Koruması Aktif • {provider.upper()} ({timestamp}){cache_tag}</div>',
+            unsafe_allow_html=True,
+        )
+        return
+
+    status = verification.get("status", "verified")
+    label = verification.get("confidence_label", "Doğrulandı")
+    summary = verification.get("summary", "")
+
+    if status == "warning":
+        st.markdown(
+            f'<div class="warn-banner">⚠️ <strong>{label}</strong> • {summary} ({timestamp}){cache_tag}</div>',
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            f'<div class="verify-banner">✅ <strong>{label}</strong> • {summary} ({timestamp}){cache_tag}</div>',
+            unsafe_allow_html=True,
+        )
+
+    ocr_text = verification.get("ocr_text", "")
+    if ocr_text:
+        with st.expander("🔎 Klasik OCR (Tesseract) Ham Okuma Kanıtı", expanded=False):
+            st.text(ocr_text)
+
+
 # --- SESSION STATE ---
 if "current_session_id" not in st.session_state:
     st.session_state.current_session_id = uuid.uuid4().hex[:8]
@@ -289,6 +330,7 @@ with st.sidebar:
         index=default_idx,
     )
 
+    use_ocr = st.toggle("🔎 Çift Kanallı OCR Doğrulama", value=True)
     use_cache = st.toggle("⚡ Yanıt Önbelleği (Kota Koruması)", value=True)
     if st.button("Önbelleği Temizle", use_container_width=True):
         clear_cache()
@@ -297,7 +339,7 @@ with st.sidebar:
     st.markdown(
         f"""
         <div class="status-footer">
-            <span class="dot-green">●</span> {selected_provider.upper()} • SQLite & Önbellek Aktif
+            <span class="dot-green">●</span> {selected_provider.upper()} • SQLite + OCR Doğrulama
         </div>
         """,
         unsafe_allow_html=True,
@@ -307,7 +349,7 @@ with st.sidebar:
 st.markdown(
     f"""
     <div class="top-bar">
-        <span class="pill-verify">🛡️ Kaynak Doğrulama & Hafıza Aktif</span>
+        <span class="pill-verify">🛡️ Çift Kanallı Doğrulama & Hafıza Aktif</span>
         <span class="pill-session">● Oturum #{st.session_state.current_session_id} • {selected_provider.upper()}</span>
     </div>
     """,
@@ -357,9 +399,11 @@ for idx, msg in enumerate(st.session_state.messages):
                     "**Görselde Bulunmayan / Okunamayan Bilgiler:** " + ", ".join(missing)
                 )
 
-            st.markdown(
-                f'<div class="verify-banner">✅ Doğrulama Notu: {data.get("guven_notu", "Görsel kanıtlara göre çıkarıldı.")}{cache_tag}</div>',
-                unsafe_allow_html=True,
+            render_verification_block(
+                msg.get("verification"),
+                msg.get("provider", "gemini"),
+                msg.get("timestamp", ""),
+                cache_tag,
             )
 
             json_str = json.dumps(data, ensure_ascii=False, indent=2)
@@ -384,9 +428,11 @@ for idx, msg in enumerate(st.session_state.messages):
         else:
             st.markdown(msg["content"])
             if msg["role"] == "assistant":
-                st.markdown(
-                    f'<div class="verify-banner">✅ Görsel ve Metin Kanıt Koruması Aktif • {msg.get("provider", "").upper()} ({msg.get("timestamp", "")}){cache_tag}</div>',
-                    unsafe_allow_html=True,
+                render_verification_block(
+                    msg.get("verification"),
+                    msg.get("provider", ""),
+                    msg.get("timestamp", ""),
+                    cache_tag,
                 )
 
 # --- AKTİF YÜKLÜ GÖRSELLER ÖNİZLEME ---
@@ -461,9 +507,7 @@ if user_text:
             else [item["name"] for item in st.session_state.active_images]
         )
 
-        # Önceki konuşma bağlamını yeni mesaj eklenmeden önce hazırla
         history_context = build_history_context(st.session_state.messages)
-
         ensure_session(session_id, user_text, selected_mode)
         now_str = datetime.now().strftime("%H:%M")
 
@@ -482,7 +526,7 @@ if user_text:
             timestamp=now_str,
         )
 
-        with st.spinner(f"{selected_provider.upper()} analiz ediyor..."):
+        with st.spinner(f"{selected_provider.upper()} + OCR çapraz kontrol yapıyor..."):
             try:
                 if selected_mode == "Belge & Tablo Birleştirme":
                     target_images = [images_to_send[-1]]
@@ -507,10 +551,20 @@ if user_text:
                                 is_json=True,
                             )
 
+                    verification = (
+                        verify_with_ocr(
+                            target_images,
+                            json.dumps(result_dict, ensure_ascii=False),
+                        )
+                        if use_ocr
+                        else None
+                    )
+
                     assistant_msg = {
                         "role": "assistant",
                         "content": result_dict.get("ozet", ""),
                         "extraction": result_dict,
+                        "verification": verification,
                         "provider": "gemini",
                         "timestamp": now_str,
                         "from_cache": from_cache,
@@ -521,6 +575,7 @@ if user_text:
                         role="assistant",
                         content=result_dict.get("ozet", ""),
                         extraction=result_dict,
+                        verification=verification,
                         provider="gemini",
                         timestamp=now_str,
                         from_cache=from_cache,
@@ -558,9 +613,14 @@ if user_text:
                                 is_json=False,
                             )
 
+                    verification = (
+                        verify_with_ocr(images_to_send, answer) if use_ocr else None
+                    )
+
                     assistant_msg = {
                         "role": "assistant",
                         "content": answer,
+                        "verification": verification,
                         "provider": selected_provider,
                         "timestamp": now_str,
                         "from_cache": from_cache,
@@ -570,6 +630,7 @@ if user_text:
                         session_id=session_id,
                         role="assistant",
                         content=answer,
+                        verification=verification,
                         provider=selected_provider,
                         timestamp=now_str,
                         from_cache=from_cache,

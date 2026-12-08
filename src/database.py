@@ -39,6 +39,7 @@ def init_db() -> None:
                 content TEXT NOT NULL,
                 attachments_json TEXT,
                 extraction_json TEXT,
+                verification_json TEXT,
                 provider TEXT,
                 timestamp TEXT,
                 from_cache INTEGER DEFAULT 0,
@@ -47,6 +48,11 @@ def init_db() -> None:
             )
             """
         )
+        try:
+            conn.execute("ALTER TABLE messages ADD COLUMN verification_json TEXT")
+        except sqlite3.OperationalError:
+            pass
+
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS response_cache (
@@ -111,6 +117,7 @@ def save_message(
     content: str,
     attachments: Optional[list[str]] = None,
     extraction: Optional[dict] = None,
+    verification: Optional[dict] = None,
     provider: str = "",
     timestamp: str = "",
     from_cache: bool = False,
@@ -122,9 +129,9 @@ def save_message(
             """
             INSERT INTO messages (
                 session_id, role, content, attachments_json,
-                extraction_json, provider, timestamp, from_cache, created_at
+                extraction_json, verification_json, provider, timestamp, from_cache, created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 session_id,
@@ -132,6 +139,7 @@ def save_message(
                 content,
                 json.dumps(attachments, ensure_ascii=False) if attachments else None,
                 json.dumps(extraction, ensure_ascii=False) if extraction else None,
+                json.dumps(verification, ensure_ascii=False) if verification else None,
                 provider,
                 timestamp,
                 1 if from_cache else 0,
@@ -149,7 +157,7 @@ def get_session_messages(session_id: str) -> list[dict]:
     with _get_connection() as conn:
         rows = conn.execute(
             """
-            SELECT role, content, attachments_json, extraction_json,
+            SELECT role, content, attachments_json, extraction_json, verification_json,
                    provider, timestamp, from_cache
             FROM messages
             WHERE session_id = ?
@@ -169,6 +177,9 @@ def get_session_messages(session_id: str) -> list[dict]:
                 else [],
                 "extraction": json.loads(row["extraction_json"])
                 if row["extraction_json"]
+                else None,
+                "verification": json.loads(row["verification_json"])
+                if row["verification_json"]
                 else None,
                 "provider": row["provider"] or "",
                 "timestamp": row["timestamp"] or "",
