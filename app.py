@@ -1,6 +1,7 @@
 import json
 import os
 import tempfile
+import uuid
 from datetime import datetime
 import pandas as pd
 import streamlit as st
@@ -8,7 +9,21 @@ from src.config import DEFAULT_PROVIDER
 from src.image_utils import validate_and_prepare_image
 from src.providers import get_provider
 from src.extractor import extract_structured_data
+from src.database import (
+    init_db,
+    ensure_session,
+    list_sessions,
+    delete_session,
+    save_message,
+    get_session_messages,
+    build_history_context,
+    compute_cache_key,
+    get_cached_response,
+    set_cached_response,
+    clear_cache,
+)
 
+init_db()
 
 st.set_page_config(
     page_title="ÇokModlu AI",
@@ -29,7 +44,6 @@ st.markdown(
         padding-bottom: 2rem;
         max-width: 980px;
     }
-    /* Sol menü başlık kartı */
     .brand-box {
         display: flex;
         align-items: center;
@@ -66,7 +80,6 @@ st.markdown(
         margin: 14px 0 6px 2px;
         text-transform: uppercase;
     }
-    /* Üst durum şeridi */
     .top-bar {
         display: flex;
         align-items: center;
@@ -95,7 +108,6 @@ st.markdown(
         font-size: 12px;
         font-weight: 500;
     }
-    /* Dosya çipleri */
     .file-chip-row {
         display: flex;
         flex-wrap: wrap;
@@ -111,7 +123,6 @@ st.markdown(
         color: #374151;
         font-weight: 500;
     }
-    /* Yeşil doğrulama şeridi */
     .verify-banner {
         margin-top: 12px;
         background: #ECFDF5;
@@ -122,7 +133,6 @@ st.markdown(
         font-size: 12.5px;
         font-weight: 500;
     }
-    /* Sohbet mesaj kartları */
     [data-testid="stChatMessage"] {
         background: #FFFFFF;
         border: 1px solid #ECEEF5;
@@ -131,7 +141,6 @@ st.markdown(
         margin-bottom: 12px;
         box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
     }
-    /* Sol menü alt durum kutusu */
     .status-footer {
         margin-top: 10px;
         padding: 8px 10px;
@@ -198,31 +207,19 @@ def prepare_uploaded_image(uploaded_file):
 
 
 def start_new_chat():
-    """Mevcut sohbeti oturum içi geçmişe alır ve temiz bir sohbet başlatır."""
-    if st.session_state.messages:
-        first_user = next(
-            (m["content"] for m in st.session_state.messages if m["role"] == "user"),
-            "Adsız Sohbet",
-        )
-        title = (first_user[:28] + "...") if len(first_user) > 28 else first_user
-        st.session_state.saved_chats.insert(
-            0,
-            {
-                "title": title,
-                "messages": list(st.session_state.messages),
-            },
-        )
+    """Yeni bir SQLite oturum kimliğiyle temiz sohbet başlatır."""
+    st.session_state.current_session_id = uuid.uuid4().hex[:8]
     st.session_state.messages = []
     st.session_state.active_images = []
 
 
 # --- SESSION STATE ---
+if "current_session_id" not in st.session_state:
+    st.session_state.current_session_id = uuid.uuid4().hex[:8]
 if "messages" not in st.session_state:
     st.session_state.messages = []
 if "active_images" not in st.session_state:
     st.session_state.active_images = []
-if "saved_chats" not in st.session_state:
-    st.session_state.saved_chats = []
 if "selected_mode" not in st.session_state:
     st.session_state.selected_mode = MODES[0]
 if "pending_prompt" not in st.session_state:
@@ -256,13 +253,26 @@ with st.sidebar:
     )
     st.session_state.selected_mode = selected_mode
 
-    st.markdown('<div class="sidebar-label">Son Sohbetler</div>', unsafe_allow_html=True)
-    if not st.session_state.saved_chats:
+    st.markdown('<div class="sidebar-label">Son Sohbetler (SQLite)</div>', unsafe_allow_html=True)
+    saved_sessions = list_sessions(limit=10)
+    if not saved_sessions:
         st.caption("Henüz kaydedilmiş sohbet yok.")
     else:
-        for i, chat in enumerate(st.session_state.saved_chats[:6]):
-            if st.button(f"💬 {chat['title']}", key=f"hist_{i}", use_container_width=True):
-                st.session_state.messages = list(chat["messages"])
+        for s in saved_sessions:
+            col_open, col_del = st.columns([5, 1])
+            is_current = s["id"] == st.session_state.current_session_id
+            label = f"{'🟣' if is_current else '💬'} {s['title']}"
+            if col_open.button(label, key=f"open_{s['id']}", use_container_width=True):
+                st.session_state.current_session_id = s["id"]
+                st.session_state.messages = get_session_messages(s["id"])
+                if s["mode"] in MODES:
+                    st.session_state.selected_mode = s["mode"]
+                st.session_state.active_images = []
+                st.rerun()
+            if col_del.button("🗑️", key=f"del_{s['id']}", help="Sohbeti sil"):
+                delete_session(s["id"])
+                if is_current:
+                    start_new_chat()
                 st.rerun()
 
     st.divider()
@@ -279,10 +289,15 @@ with st.sidebar:
         index=default_idx,
     )
 
+    use_cache = st.toggle("⚡ Yanıt Önbelleği (Kota Koruması)", value=True)
+    if st.button("Önbelleği Temizle", use_container_width=True):
+        clear_cache()
+        st.toast("Yanıt önbelleği temizlendi.")
+
     st.markdown(
         f"""
         <div class="status-footer">
-            <span class="dot-green">●</span> {selected_provider.upper()} • Kanıt Koruması Aktif
+            <span class="dot-green">●</span> {selected_provider.upper()} • SQLite & Önbellek Aktif
         </div>
         """,
         unsafe_allow_html=True,
@@ -292,8 +307,8 @@ with st.sidebar:
 st.markdown(
     f"""
     <div class="top-bar">
-        <span class="pill-verify">🛡️ Kaynak Doğrulama Aktif</span>
-        <span class="pill-session">● Çevrimiçi Analiz Oturumu • {selected_provider.upper()} Aktif</span>
+        <span class="pill-verify">🛡️ Kaynak Doğrulama & Hafıza Aktif</span>
+        <span class="pill-session">● Oturum #{st.session_state.current_session_id} • {selected_provider.upper()}</span>
     </div>
     """,
     unsafe_allow_html=True,
@@ -316,6 +331,8 @@ for idx, msg in enumerate(st.session_state.messages):
                 for name in msg["attachments"]
             )
             st.markdown(f'<div class="file-chip-row">{chips}</div>', unsafe_allow_html=True)
+
+        cache_tag = " • ⚡ Önbellekten (0 Kota)" if msg.get("from_cache") else ""
 
         if msg.get("extraction"):
             data = msg["extraction"]
@@ -341,7 +358,7 @@ for idx, msg in enumerate(st.session_state.messages):
                 )
 
             st.markdown(
-                f'<div class="verify-banner">✅ Doğrulama Notu: {data.get("guven_notu", "Görsel kanıtlara göre çıkarıldı.")}</div>',
+                f'<div class="verify-banner">✅ Doğrulama Notu: {data.get("guven_notu", "Görsel kanıtlara göre çıkarıldı.")}{cache_tag}</div>',
                 unsafe_allow_html=True,
             )
 
@@ -368,7 +385,7 @@ for idx, msg in enumerate(st.session_state.messages):
             st.markdown(msg["content"])
             if msg["role"] == "assistant":
                 st.markdown(
-                    f'<div class="verify-banner">✅ Görsel ve Metin Kanıt Koruması Aktif • {msg.get("provider", "").upper()} ({msg.get("timestamp", "")})</div>',
+                    f'<div class="verify-banner">✅ Görsel ve Metin Kanıt Koruması Aktif • {msg.get("provider", "").upper()} ({msg.get("timestamp", "")}){cache_tag}</div>',
                     unsafe_allow_html=True,
                 )
 
@@ -401,7 +418,7 @@ if chip_col3.button("📝 Ders notunu özetle", use_container_width=True):
     st.session_state.pending_prompt = "Bu görseldeki temel başlıkları özetle ve 2 çalışma sorusu yaz."
     st.rerun()
 
-# --- MESAJ KUTUSU (KUTU İÇİ DOSYA EKLEME) ---
+# --- MESAJ KUTUSU ---
 chat_submission = st.chat_input(
     "Bir görsel yükleyin veya sorunuzu yazın...",
     accept_file="multiple",
@@ -436,6 +453,7 @@ if user_text:
     if not st.session_state.active_images:
         st.warning("Lütfen mesaj kutusundaki ataş simgesinden en az bir görsel ekle.")
     else:
+        session_id = st.session_state.current_session_id
         images_to_send = [item["image"] for item in st.session_state.active_images]
         attachment_labels = (
             newly_attached_names
@@ -443,41 +461,118 @@ if user_text:
             else [item["name"] for item in st.session_state.active_images]
         )
 
-        st.session_state.messages.append(
-            {
-                "role": "user",
-                "content": user_text,
-                "attachments": attachment_labels,
-            }
-        )
+        # Önceki konuşma bağlamını yeni mesaj eklenmeden önce hazırla
+        history_context = build_history_context(st.session_state.messages)
 
+        ensure_session(session_id, user_text, selected_mode)
         now_str = datetime.now().strftime("%H:%M")
+
+        user_msg = {
+            "role": "user",
+            "content": user_text,
+            "attachments": attachment_labels,
+            "timestamp": now_str,
+        }
+        st.session_state.messages.append(user_msg)
+        save_message(
+            session_id=session_id,
+            role="user",
+            content=user_text,
+            attachments=attachment_labels,
+            timestamp=now_str,
+        )
 
         with st.spinner(f"{selected_provider.upper()} analiz ediyor..."):
             try:
                 if selected_mode == "Belge & Tablo Birleştirme":
-                    result = extract_structured_data(images_to_send[-1], user_text)
-                    st.session_state.messages.append(
-                        {
-                            "role": "assistant",
-                            "content": result.ozet,
-                            "extraction": result.model_dump(),
-                            "provider": selected_provider,
-                            "timestamp": now_str,
-                        }
+                    target_images = [images_to_send[-1]]
+                    cache_key = compute_cache_key(
+                        "gemini", selected_mode, user_text, target_images
+                    )
+                    cached = get_cached_response(cache_key) if use_cache else None
+
+                    if cached:
+                        result_dict = json.loads(cached["response_text"])
+                        from_cache = True
+                    else:
+                        result = extract_structured_data(target_images[0], user_text)
+                        result_dict = result.model_dump()
+                        from_cache = False
+                        if use_cache:
+                            set_cached_response(
+                                cache_key,
+                                "gemini",
+                                selected_mode,
+                                json.dumps(result_dict, ensure_ascii=False),
+                                is_json=True,
+                            )
+
+                    assistant_msg = {
+                        "role": "assistant",
+                        "content": result_dict.get("ozet", ""),
+                        "extraction": result_dict,
+                        "provider": "gemini",
+                        "timestamp": now_str,
+                        "from_cache": from_cache,
+                    }
+                    st.session_state.messages.append(assistant_msg)
+                    save_message(
+                        session_id=session_id,
+                        role="assistant",
+                        content=result_dict.get("ozet", ""),
+                        extraction=result_dict,
+                        provider="gemini",
+                        timestamp=now_str,
+                        from_cache=from_cache,
                     )
                 else:
-                    mode_guide = MODE_INSTRUCTIONS.get(selected_mode, "")
-                    full_prompt = f"{mode_guide}\n\nKullanıcı Sorusu: {user_text}"
-                    provider = get_provider(selected_provider)
-                    answer = provider.generate(full_prompt, images_to_send)
-                    st.session_state.messages.append(
-                        {
-                            "role": "assistant",
-                            "content": answer,
-                            "provider": selected_provider,
-                            "timestamp": now_str,
-                        }
+                    cache_key = compute_cache_key(
+                        selected_provider,
+                        selected_mode,
+                        user_text,
+                        images_to_send,
+                        history_context,
+                    )
+                    cached = get_cached_response(cache_key) if use_cache else None
+
+                    if cached:
+                        answer = cached["response_text"]
+                        from_cache = True
+                    else:
+                        mode_guide = MODE_INSTRUCTIONS.get(selected_mode, "")
+                        prompt_parts = [mode_guide]
+                        if history_context:
+                            prompt_parts.append(history_context)
+                        prompt_parts.append(f"Kullanıcı Sorusu: {user_text}")
+                        full_prompt = "\n\n".join(prompt_parts)
+
+                        provider = get_provider(selected_provider)
+                        answer = provider.generate(full_prompt, images_to_send)
+                        from_cache = False
+                        if use_cache:
+                            set_cached_response(
+                                cache_key,
+                                selected_provider,
+                                selected_mode,
+                                answer,
+                                is_json=False,
+                            )
+
+                    assistant_msg = {
+                        "role": "assistant",
+                        "content": answer,
+                        "provider": selected_provider,
+                        "timestamp": now_str,
+                        "from_cache": from_cache,
+                    }
+                    st.session_state.messages.append(assistant_msg)
+                    save_message(
+                        session_id=session_id,
+                        role="assistant",
+                        content=answer,
+                        provider=selected_provider,
+                        timestamp=now_str,
+                        from_cache=from_cache,
                     )
                 st.rerun()
             except Exception as e:
