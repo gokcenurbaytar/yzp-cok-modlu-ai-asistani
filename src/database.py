@@ -266,3 +266,54 @@ def clear_cache() -> None:
     """Tüm önbellek kayıtlarını temizler."""
     with _get_connection() as conn:
         conn.execute("DELETE FROM response_cache")
+
+def get_analytics_summary() -> dict:
+    """Raporlar sekmesi için SQLite veritabanından canlı özet metrikler çıkarır."""
+    with _get_connection() as conn:
+        total_sessions = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
+        total_cache = conn.execute("SELECT COUNT(*) FROM response_cache").fetchone()[0]
+
+        assistant_rows = conn.execute(
+            "SELECT from_cache, verification_json FROM messages WHERE role = 'assistant'"
+        ).fetchall()
+
+        mode_rows = conn.execute(
+            """
+            SELECT mode, COUNT(*) AS adet
+            FROM sessions
+            GROUP BY mode
+            ORDER BY adet DESC
+            """
+        ).fetchall()
+
+    total_answers = len(assistant_rows)
+    cached_hits = sum(1 for r in assistant_rows if r["from_cache"])
+
+    verified_count = 0
+    warning_count = 0
+    for r in assistant_rows:
+        if r["verification_json"]:
+            try:
+                v = json.loads(r["verification_json"])
+                if v.get("status") == "verified":
+                    verified_count += 1
+                elif v.get("status") == "warning":
+                    warning_count += 1
+            except Exception:
+                pass
+
+    ocr_total = verified_count + warning_count
+    cache_rate = round((cached_hits / total_answers) * 100) if total_answers else 0
+    ocr_rate = round((verified_count / ocr_total) * 100) if ocr_total else 0
+
+    return {
+        "total_sessions": total_sessions,
+        "total_answers": total_answers,
+        "cached_hits": cached_hits,
+        "cache_entries": total_cache,
+        "cache_rate": cache_rate,
+        "ocr_verified": verified_count,
+        "ocr_warnings": warning_count,
+        "ocr_rate": ocr_rate,
+        "mode_breakdown": [dict(r) for r in mode_rows],
+    }

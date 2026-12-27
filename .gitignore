@@ -222,3 +222,10 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 *.db
+
+# Yerel kullanıcı belgeleri ve SQLite veritabanı
+data/uploads/
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm

@@ -7,3 +7,5 @@ streamlit
 pandas
 pytesseract
 opencv-python-headless
+pypdfium2
+openpyxl
