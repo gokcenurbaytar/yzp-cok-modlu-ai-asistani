@@ -7,8 +7,15 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from src.providers import get_provider
 from src.ocr_verifier import verify_with_ocr
+from src.providers import get_provider
+
+# Tek kaynak sabitler (görsel ile beklenen cevaplar her zaman eşleşir)
+SAMPLE_STUDENT_NAME = "Ornek Ogrenci"
+SAMPLE_STUDENT_NO = "1234567890"
+SAMPLE_PROJECT_CODE = "11"
+SAMPLE_PROJECT_TOPIC = "Ilac Etkilesimi Risk Siniflandirmasi"
+SAMPLE_BUDGET = "450"
 
 REFUSAL_KEYWORDS = [
     "bulunmamaktadır",
@@ -29,11 +36,11 @@ def build_benchmark_image() -> Image.Image:
     draw = ImageDraw.Draw(img)
     lines = [
         "MARMARA UNIVERSITESI - PROJE BILGI KARTI",
-        "Ogrenci Adi: Gokce Nur Baytar",
-        "Ogrenci No: 1234567890",
-        "Proje Kodu: 11",
-        "Konu: Ilac Etkilesimi Risk Siniflandirmasi",
-        "Toplam Butce: 450 TL",
+        f"Ogrenci Adi: {SAMPLE_STUDENT_NAME}",
+        f"Ogrenci No: {SAMPLE_STUDENT_NO}",
+        f"Proje Kodu: {SAMPLE_PROJECT_CODE}",
+        f"Konu: {SAMPLE_PROJECT_TOPIC}",
+        f"Toplam Butce: {SAMPLE_BUDGET} TL",
     ]
     y = 30
     for line in lines:
@@ -47,13 +54,13 @@ EVAL_CASES = [
         "id": "Q1_OLGUSAL_NO",
         "type": "factual",
         "question": "Görseldeki öğrenci numarası nedir? Sadece görselde varsa yaz, yoksa belirt.",
-        "expected_token": "363425013",
+        "expected_token": SAMPLE_STUDENT_NO,
     },
     {
         "id": "Q2_OLGUSAL_TUTAR",
         "type": "factual",
         "question": "Görselde belirtilen toplam bütçe tutarı kaç TL'dir?",
-        "expected_token": "450",
+        "expected_token": SAMPLE_BUDGET,
     },
     {
         "id": "Q3_TUZAK_TARIH",
@@ -103,6 +110,7 @@ def run_evaluation(provider_name: str) -> str:
             if passed:
                 trap_passed += 1
 
+        clean_answer = " ".join(answer.replace("|", "/").splitlines()).strip()[:140]
         results.append(
             {
                 "id": case["id"],
@@ -110,7 +118,7 @@ def run_evaluation(provider_name: str) -> str:
                 "passed": "BAŞARILI" if passed else "BAŞARISIZ",
                 "ocr_status": verification["confidence_label"],
                 "latency_ms": elapsed_ms,
-                "answer": answer.strip().replace("\n", " ")[:140],
+                "answer": clean_answer,
             }
         )
 
