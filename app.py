@@ -77,7 +77,6 @@ st.markdown(
         font-size: 15px;
     }
 
-    /* <style> etiketinin oluşturduğu hayalet üst boşluğu sıfırla */
     [data-testid="stElementContainer"]:has(style),
     .element-container:has(style) {
         position: fixed !important;
@@ -89,7 +88,6 @@ st.markdown(
         pointer-events: none !important;
     }
 
-    /* "Press Enter to apply" yazısının arama kutusunun üstüne binmesini engelle */
     [data-testid="InputInstructions"] {
         display: none !important;
     }
@@ -305,7 +303,6 @@ st.markdown(
     .st-key-new_chat_wrap button:hover { background: rgba(16, 185, 129, 0.24) !important; border-color: #10B981 !important; color: #FFFFFF !important; }
     .st-key-new_chat_wrap button:hover p { color: #FFFFFF !important; }
 
-    /* Oturum listesi: tüm satırlar sola sıfır ve eşit hizada */
     section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] > .st-key-session_list,
     section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"]:has(.st-key-session_list) {
         flex: 0 0 auto !important;
@@ -390,7 +387,7 @@ st.markdown(
     .st-key-sidebar_settings [data-testid="stPopover"] button span { color: #E2E8F0 !important; }
     .st-key-sidebar_settings [data-testid="stPopover"] button:hover { border-color: rgba(16, 185, 129, 0.48) !important; color: #FFFFFF !important; }
 
-    /* --- ÜST BAR: SOLA SIFIR HİZALI SEKMELER --- */
+    /* --- ÜST BAR --- */
     .st-key-topbar {
         position: relative !important;
         z-index: 50 !important;
@@ -441,7 +438,7 @@ st.markdown(
     .st-key-provider_pill button[data-testid="stPopoverButton"]:hover,
     .st-key-provider_pill [data-testid="stPopover"] button:hover { background: rgba(16, 185, 129, 0.20) !important; border-color: #10B981 !important; }
 
-    /* --- İLK AÇILIŞ: SADE KARŞILAMA EKRANI --- */
+    /* --- İLK AÇILIŞ --- */
     .st-key-hero_stage { max-width: 780px; margin: 10vh auto 0 auto; }
     .st-key-hero_stage [data-testid="stSpinner"] { justify-content: center !important; margin-top: 1.1rem !important; color: #6EE7B7 !important; }
     .hero-eyebrow {
@@ -470,7 +467,6 @@ st.markdown(
     .st-key-hero_aud_wrap [data-testid="stPopover"] button:hover { border-color: rgba(16, 185, 129, 0.50) !important; color: #6EE7B7 !important; }
     .hero-footnote { font-size: 13px; color: #94A3B8; text-align: center; margin-top: 0.9rem; }
 
-    /* Dosya yükleme alanı */
     [data-testid="stFileUploaderDropzone"] {
         background-color: #101623 !important; border: 1.5px dashed rgba(255, 255, 255, 0.20) !important;
         border-radius: 14px !important; padding: 1.5rem 1.4rem !important;
@@ -482,7 +478,7 @@ st.markdown(
         color: #A7F3D0 !important; border-radius: 9px !important; font-size: 14px !important; font-weight: 500 !important; padding: 0.42rem 1.05rem !important;
     }
 
-    /* --- KARTLAR & DOĞAL UZAYAN SPLIT-VIEW --- */
+    /* --- KARTLAR & SPLIT-VIEW --- */
     [data-testid="stVerticalBlockBorderWrapper"] {
         background-color: #101622;
         border: 1px solid rgba(255, 255, 255, 0.09) !important;
@@ -490,7 +486,6 @@ st.markdown(
         padding: 0.85rem 1.15rem !important;
     }
 
-    /* Görsel kutusu: artık 392px'de kesilmez, panel genişliğine tam oturur */
     .st-key-img_preview_box {
         background-color: #0B101A !important;
         border: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -510,10 +505,7 @@ st.markdown(
         border-radius: 6px !important;
     }
 
-    /* Panel üst düzenleme çubuğu */
-    .st-key-split_controls {
-        margin-bottom: 0.55rem !important;
-    }
+    .st-key-split_controls { margin-bottom: 0.55rem !important; }
     .st-key-split_controls [data-testid="stButtonGroup"] button {
         font-size: 12.5px !important;
         min-height: 32px !important;
@@ -523,33 +515,19 @@ st.markdown(
     }
 
     .panel-kicker {
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.07em;
-        color: #94A3B8;
-        text-transform: uppercase;
-        line-height: 1.25;
-        margin: 0;
+        font-size: 12px; font-weight: 600; letter-spacing: 0.07em;
+        color: #94A3B8; text-transform: uppercase; line-height: 1.25; margin: 0;
     }
     .session-heading {
-        font-size: 18px;
-        font-weight: 600;
-        color: #FFFFFF;
-        letter-spacing: -0.015em;
-        margin: 2px 0 0 0;
-        line-height: 1.25;
+        font-size: 18px; font-weight: 600; color: #FFFFFF;
+        letter-spacing: -0.015em; margin: 2px 0 0 0; line-height: 1.25;
     }
     .panel-divider { border: 0; border-top: 1px solid rgba(255, 255, 255, 0.08); margin: 0.55rem 0 0.9rem 0; }
 
     .quality-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 12.5px;
-        font-weight: 500;
-        padding: 4px 11px;
-        border-radius: 999px;
-        white-space: nowrap;
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 12.5px; font-weight: 500; padding: 4px 11px;
+        border-radius: 999px; white-space: nowrap;
     }
     .q-good { color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.36); background: rgba(16, 185, 129, 0.10); }
     .q-warn { color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.38); background: rgba(245, 158, 11, 0.11); }
@@ -580,7 +558,7 @@ st.markdown(
     .analysis-h2 { font-size: 20px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.015em; margin: 0 0 4px 0; }
     .analysis-sub { font-size: 13.5px; color: #94A3B8; margin: 0 0 12px 0; }
 
-    /* --- KULLANICI SORUSU vs AI YANITI NET AYRIMI --- */
+    /* --- KULLANICI SORUSU vs AI YANITI --- */
     .user-q-card {
         background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.05));
         border: 1px solid rgba(16, 185, 129, 0.30);
@@ -590,50 +568,21 @@ st.markdown(
         margin: 14px 0 8px 0;
     }
     .msg-role-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 6px;
+        display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;
     }
     .role-badge-user {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: #6EE7B7;
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6EE7B7;
     }
     .role-badge-ai {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: #93C5FD;
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #93C5FD;
     }
-    .msg-time {
-        font-size: 11.5px;
-        color: #94A3B8;
-        font-weight: 500;
-    }
-    .user-q-text {
-        font-size: 15px;
-        font-weight: 500;
-        color: #F8FAFC;
-        line-height: 1.55;
-        white-space: pre-wrap;
-    }
+    .msg-time { font-size: 11.5px; color: #94A3B8; font-weight: 500; }
+    .user-q-text { font-size: 15px; font-weight: 500; color: #F8FAFC; line-height: 1.55; white-space: pre-wrap; }
 
     .ai-header-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 8px;
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
         background: rgba(59, 130, 246, 0.08);
         border: 1px solid rgba(59, 130, 246, 0.22);
         border-left: 3.5px solid #3B82F6;
@@ -641,16 +590,8 @@ st.markdown(
         padding: 8px 13px;
         margin: 6px 0 10px 0;
     }
-    .ai-header-meta {
-        font-size: 12px;
-        color: #CBD5E1;
-        font-weight: 500;
-    }
-    .turn-sep {
-        border: 0;
-        border-top: 1px dashed rgba(255, 255, 255, 0.09);
-        margin: 18px 0 6px 0;
-    }
+    .ai-header-meta { font-size: 12px; color: #CBD5E1; font-weight: 500; }
+    .turn-sep { border: 0; border-top: 1px dashed rgba(255, 255, 255, 0.09); margin: 18px 0 6px 0; }
 
     .verify-strip-ok {
         background: rgba(16, 185, 129, 0.10); border: 1px solid rgba(16, 185, 129, 0.35);
@@ -813,6 +754,51 @@ AUDIO_MIME_MAP = {
 }
 
 
+# --- SESSION STATE (ERKEN BAŞLATMA) ---
+if "current_session_id" not in st.session_state:
+    st.session_state.current_session_id = uuid.uuid4().hex[:8]
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+if "active_images" not in st.session_state:
+    st.session_state.active_images = []
+if "active_img_idx" not in st.session_state:
+    st.session_state.active_img_idx = 0
+if "active_tab" not in st.session_state:
+    st.session_state.active_tab = "studio"
+if "selected_mode" not in st.session_state:
+    st.session_state.selected_mode = MODES[0]
+if "selected_provider" not in st.session_state:
+    st.session_state.selected_provider = DEFAULT_PROVIDER if DEFAULT_PROVIDER in PROVIDER_LABELS else "gemini"
+if "split_layout" not in st.session_state:
+    st.session_state.split_layout = "Dengeli"
+if "use_ocr" not in st.session_state:
+    st.session_state.use_ocr = True
+if "use_cache" not in st.session_state:
+    st.session_state.use_cache = True
+if "show_boxes" not in st.session_state:
+    st.session_state.show_boxes = True
+if "pending_prompt" not in st.session_state:
+    st.session_state.pending_prompt = None
+if "pending_audio" not in st.session_state:
+    st.session_state.pending_audio = None
+if "is_generating" not in st.session_state:
+    st.session_state.is_generating = False
+if "pending_request" not in st.session_state:
+    st.session_state.pending_request = None
+if "batch_df" not in st.session_state:
+    st.session_state.batch_df = None
+if "batch_json" not in st.session_state:
+    st.session_state.batch_json = None
+if "_box_cache_key" not in st.session_state:
+    st.session_state._box_cache_key = None
+if "_box_cache_val" not in st.session_state:
+    st.session_state._box_cache_val = None
+if "_pdf_truncation_note" not in st.session_state:
+    st.session_state._pdf_truncation_note = None
+if "last_audio_debug" not in st.session_state:
+    st.session_state.last_audio_debug = None
+
+
 def _normalize_audio_mime(mime: str | None, filename: str = "") -> str:
     ext = os.path.splitext(filename or "")[1].lower()
     if ext in AUDIO_MIME_MAP:
@@ -832,11 +818,11 @@ def _chat_input_kwargs(key: str) -> dict:
         "accept_file": "multiple",
         "file_type": ["png", "jpg", "jpeg", "webp", "pdf", "wav", "mp3", "m4a", "ogg"],
         "key": key,
+        "disabled": bool(st.session_state.get("is_generating", False)),
     }
     if SUPPORTS_CHAT_AUDIO:
         kwargs["accept_audio"] = True
         if SUPPORTS_CHAT_AUDIO_SR:
-            # Streamlit varsayılanı 16000 Hz'dir; açıkça None vermek tarayıcının yerel hızını (44.1/48 kHz) kullanır
             kwargs["audio_sample_rate"] = None
     return kwargs
 
@@ -893,7 +879,6 @@ def _pick_extraction_title(result_dict: dict, fallback: str) -> str:
 
 
 def _smart_ocr_check(val: str, ocr_text: str) -> tuple[str, bool]:
-    """Önce tam/standart OCR kontrolü yapar; metin alanlarında Türkçe karakter kaymaları için fuzzy eşleştirme dener."""
     badge, is_ok = check_field_in_ocr(str(val), ocr_text)
     if is_ok or not ocr_text or not str(val).strip():
         return badge, is_ok
@@ -935,7 +920,6 @@ def _smart_ocr_check(val: str, ocr_text: str) -> tuple[str, bool]:
 
 
 def _parse_tr_decimal(text: str) -> Decimal | None:
-    """Türkçe (1.500,00 / 1500,00) ve uluslararası (1,500.00 / 1500.00) tutarları rakam kesmeden ayrıştırır."""
     if text is None:
         return None
     s = str(text).strip()
@@ -963,7 +947,6 @@ def _parse_tr_decimal(text: str) -> Decimal | None:
 
 
 def _check_invoice_math(fields: list[dict]) -> tuple[str, str] | None:
-    """Belgede Ara Toplam, KDV ve Genel Toplam varsa Decimal ile aritmetik doğrulama yapar."""
     subtotal = None
     vat = None
     total = None
@@ -995,7 +978,6 @@ def _check_invoice_math(fields: list[dict]) -> tuple[str, str] | None:
 
 
 def _smart_verify_with_ocr(images: list[Image.Image], answer_text: str) -> dict:
-    """Tarih parçalanması (ör. 12.12.2026 -> 12.12) kaynaklı yanlış OCR uyarılarını temizler."""
     ver = verify_with_ocr(images, answer_text)
     if not isinstance(ver, dict) or ver.get("status") != "warning":
         return ver
@@ -1021,7 +1003,6 @@ def _smart_verify_with_ocr(images: list[Image.Image], answer_text: str) -> dict:
             ver["summary"] = "Model yanıtı ile OCR metni uyumlu (tarih/biçim farkı normalize edildi)."
             ver["unmatched_numbers"] = []
     else:
-        # summary içindeki tekil tarih parçası uyarısını kontrol et (ör: "... bulunamadı: 12.12")
         m = re.search(r"bulunamadı:\s*(.+)$", str(ver.get("summary", "")))
         if m:
             tokens = [t.strip() for t in m.group(1).split(",") if t.strip()]
@@ -1040,7 +1021,6 @@ def _smart_verify_with_ocr(images: list[Image.Image], answer_text: str) -> dict:
 
 
 def _enhanced_mask_sensitive_info(pil_img: Image.Image) -> tuple[Image.Image, int]:
-    """Bitişik numaralara ek olarak boşluklu telefonları (0532 123 45 67) ve tam e-posta satırlarını da gizler."""
     base_masked, base_count = mask_sensitive_info(pil_img)
 
     try:
@@ -1072,7 +1052,6 @@ def _enhanced_mask_sensitive_info(pil_img: Image.Image) -> tuple[Image.Image, in
     for tokens in lines.values():
         tokens.sort(key=lambda t: t["x"])
 
-        # 1) E-posta: '@' içeren kelimenin solunda birleşik parçalar (ör. 'deniz.') varsa tümünü kapsa
         for idx_t, tok in enumerate(tokens):
             if "@" in tok["text"]:
                 start_i = idx_t
@@ -1084,13 +1063,15 @@ def _enhanced_mask_sensitive_info(pil_img: Image.Image) -> tuple[Image.Image, in
                     else:
                         break
                 span = tokens[start_i : idx_t + 1]
-                x1 = min(t["x"] for t in span)
-                y1 = min(t["y"] for t in span)
-                x2 = max(t["x"] + t["w"] for t in span)
-                y2 = max(t["y"] + t["h"] for t in span)
-                extra_boxes.append((x1, y1, x2, y2))
+                extra_boxes.append(
+                    (
+                        min(t["x"] for t in span),
+                        min(t["y"] for t in span),
+                        max(t["x"] + t["w"] for t in span),
+                        max(t["y"] + t["h"] for t in span),
+                    )
+                )
 
-        # 2) Boşluklu telefon / IBAN / hesap numarası grupları (ardışık rakam blokları toplam 10+ hane)
         run = []
         for tok in tokens:
             cleaned = re.sub(r"[\s()\-+]", "", tok["text"])
@@ -1147,16 +1128,14 @@ def _enhanced_mask_sensitive_info(pil_img: Image.Image) -> tuple[Image.Image, in
             continue
         roi = arr[ry1:ry2, rx1:rx2]
         blurred = cv2.GaussianBlur(roi, (35, 35), 0)
-        # Ek güvenlik için hafif gri maske karıştır
         arr[ry1:ry2, rx1:rx2] = (blurred * 0.72 + np.full_like(blurred, 185) * 0.28).astype(np.uint8)
         added += 1
 
     return Image.fromarray(arr), max(base_count, added) + (1 if (base_count > 0 and added > 1) else 0)
 
 
-# --- ÇOK MODLU SES İŞLEME (SESSİZLİK KONTROLÜ + OTOMATİK KAZANÇ + GEMINI) ---
+# --- SES İŞLEME ---
 def _prepare_wav_audio(audio_bytes: bytes) -> tuple[bytes, dict]:
-    """WAV ses kaydını inceler; tamamen boş (0) kayıtları engeller, kısık kayıtları güçlendirir."""
     if not audio_bytes or len(audio_bytes) < 64:
         return audio_bytes, {
             "ok": False,
@@ -1171,7 +1150,6 @@ def _prepare_wav_audio(audio_bytes: bytes) -> tuple[bytes, dict]:
             n_frames = wf.getnframes()
             raw = wf.readframes(n_frames)
     except Exception:
-        # MP3/M4A/OGG/WebM gibi WAV olmayan ses dosyalarını doğrudan geçir
         return audio_bytes, {
             "ok": True,
             "duration": None,
@@ -1325,7 +1303,7 @@ def _extract_transcript_and_title(raw_answer: str) -> tuple[str | None, str | No
     return title, transcript, (body if body else raw_answer)
 
 
-# --- JSON PARSER (TOPLU BELGE SAĞLAYICI BAĞIMSIZ ÇALIŞMA) ---
+# --- JSON PARSER ---
 def _parse_json_object(raw_text: str) -> dict | None:
     if not raw_text:
         return None
@@ -1341,7 +1319,6 @@ def _parse_json_object(raw_text: str) -> dict | None:
 
 
 def _extract_document_any_provider(pil_img: Image.Image, instruction: str, provider_name: str, doc_name: str) -> dict:
-    """Toplu Belge sekmesinin Gemini, Ollama ve Mock sağlayıcılarının tamamında doğru çalışmasını sağlar."""
     if provider_name == "mock":
         return {
             "belge_turu": "Mock Test Belgesi",
@@ -1398,7 +1375,7 @@ def _count_pdf_pages(pdf_bytes: bytes) -> int | None:
         return None
 
 
-# --- KALICI DOSYA SAKLAMA (data/uploads/<session_id>/) ---
+# --- KALICI DOSYA SAKLAMA ---
 def _session_upload_dir(session_id: str) -> str:
     safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(session_id)) or "default"
     return os.path.join(UPLOADS_ROOT, safe_id)
@@ -1711,11 +1688,52 @@ def start_new_chat():
     st.session_state.active_img_idx = 0
     st.session_state.pending_prompt = None
     st.session_state.pending_audio = None
+    st.session_state.pending_request = None
+    st.session_state.is_generating = False
     st.session_state._box_cache_key = None
     st.session_state._pdf_truncation_note = None
     st.session_state.batch_df = None
     st.session_state.batch_json = None
     st.session_state.last_audio_debug = None
+
+
+def _queue_request(
+    user_text: str,
+    attached_names: list[str],
+    audio_bytes: bytes | None = None,
+    audio_mime: str = "audio/wav",
+):
+    """İsteği kuyruğa alır, gönder butonunu kilitlemek için is_generating=True ile rerun atar."""
+    if st.session_state.is_generating:
+        return
+    st.session_state.pending_request = {
+        "user_text": user_text,
+        "attached_names": attached_names,
+        "audio_bytes": audio_bytes,
+        "audio_mime": audio_mime,
+    }
+    st.session_state.is_generating = True
+    st.rerun()
+
+
+def _render_live_user_card(text: str, attachment_labels: list[str], now_str: str, status_note: str = "gönderiliyor..."):
+    chips_html = ""
+    if attachment_labels:
+        chip_elems = []
+        for c in _format_attachment_labels(attachment_labels):
+            if c.lower().startswith("ses kayd"):
+                chip_elems.append(f'<span class="attach-chip attach-chip-audio">🎤 {html.escape(c)}</span>')
+            else:
+                chip_elems.append(f'<span class="attach-chip">▤ {html.escape(c)}</span>')
+        chips_html = f'<div class="attach-row">{"".join(chip_elems)}</div>'
+    return (
+        f'<div class="user-q-card">'
+        f'<div class="msg-role-row"><span class="role-badge-user">● SEN</span>'
+        f'<span class="msg-time">{html.escape(now_str)} • {html.escape(status_note)}</span></div>'
+        f'<div class="user-q-text">{html.escape(text)}</div>'
+        f'{chips_html}'
+        f'</div>'
+    )
 
 
 # --- TAM EKRAN BELGE BÜYÜTME DİALOGU ---
@@ -1737,15 +1755,21 @@ def open_fullscreen_viewer(display_img: Image.Image, raw_img: Image.Image, title
 
 
 def render_voice_recorder_popover(key_prefix: str):
-    """Ön dinlemeli ve yerel örnekleme hızlı (sample_rate=None) ses kayıt penceresi."""
-    with st.popover("🎤 Ses", width="stretch"):
+    disabled = bool(st.session_state.get("is_generating", False))
+    with st.popover("🎤 Ses", width="stretch", disabled=disabled):
         if SUPPORTS_AUDIO_INPUT:
             ai_kwargs = {"key": f"{key_prefix}_audio_widget"}
             if SUPPORTS_AUDIO_INPUT_SR:
                 ai_kwargs["sample_rate"] = None
             recorded = st.audio_input("Mikrofona basıp konuşun", **ai_kwargs)
             if recorded is not None:
-                if st.button("Sesi Gönder", key=f"{key_prefix}_send_audio", type="primary", width="stretch"):
+                if st.button(
+                    "Sesi Gönder",
+                    key=f"{key_prefix}_send_audio",
+                    type="primary",
+                    width="stretch",
+                    disabled=disabled,
+                ):
                     st.session_state.pending_audio = (
                         recorded.getvalue(),
                         _normalize_audio_mime(getattr(recorded, "type", None), "kayit.wav"),
@@ -1758,8 +1782,14 @@ def render_voice_recorder_popover(key_prefix: str):
             "veya ses dosyası yükle",
             type=["wav", "mp3", "m4a", "ogg"],
             key=f"{key_prefix}_audio_file",
+            disabled=disabled,
         )
-        if up_aud is not None and st.button("Ses Dosyasını Gönder", key=f"{key_prefix}_send_file", width="stretch"):
+        if up_aud is not None and st.button(
+            "Ses Dosyasını Gönder",
+            key=f"{key_prefix}_send_file",
+            width="stretch",
+            disabled=disabled,
+        ):
             st.session_state.pending_audio = (
                 up_aud.getvalue(),
                 _normalize_audio_mime(getattr(up_aud, "type", None), up_aud.name),
@@ -2026,7 +2056,7 @@ def render_messages_feed():
 
 
 def handle_chat_submission(submission):
-    """Metin, dosya(lar) ve ses kaydını/dosyasını tek noktadan toplar."""
+    """Metin, dosya(lar) ve ses kaydını toplayıp kuyruğa alır (buton kilidi ile)."""
     attached_names = []
     uploaded_audio_bytes = None
     uploaded_audio_mime = "audio/wav"
@@ -2049,27 +2079,17 @@ def handle_chat_submission(submission):
     if audio_file is not None:
         audio_bytes = audio_file.getvalue()
         audio_mime = _normalize_audio_mime(getattr(audio_file, "type", None), getattr(audio_file, "name", "kayit.wav"))
-        process_user_request(
-            user_text=user_text,
-            newly_attached_names=attached_names,
-            audio_bytes=audio_bytes,
-            audio_mime=audio_mime,
-        )
+        _queue_request(user_text, attached_names, audio_bytes, audio_mime)
         return
 
     if uploaded_audio_bytes is not None:
-        process_user_request(
-            user_text=user_text,
-            newly_attached_names=attached_names,
-            audio_bytes=uploaded_audio_bytes,
-            audio_mime=uploaded_audio_mime,
-        )
+        _queue_request(user_text, attached_names, uploaded_audio_bytes, uploaded_audio_mime)
         return
 
     if not user_text and attached_names:
         user_text = _build_default_upload_prompt(attached_names, st.session_state.selected_mode)
     if user_text:
-        process_user_request(user_text, attached_names)
+        _queue_request(user_text, attached_names)
     elif attached_names:
         st.rerun()
 
@@ -2102,6 +2122,14 @@ def process_user_request(
 
     history_context = build_history_context(st.session_state.messages)
     now_str = datetime.now().strftime("%H:%M")
+
+    # Promptu hemen ekranda sabit tut (cevap gelene kadar kaybolmaz)
+    preview_text = user_text or ("Sesli soru gönderildi..." if has_audio else "Belge gönderildi...")
+    live_prompt_box = st.empty()
+    live_prompt_box.markdown(
+        _render_live_user_card(preview_text, attachment_labels, now_str, "yanıt bekleniyor..."),
+        unsafe_allow_html=True,
+    )
 
     if has_audio and selected_provider == "ollama":
         st.warning("Yerel Ollama modu ses kaydını doğrudan desteklemiyor. Sesli soru için sağ üstten Gemini veya Mock seçebilirsin.")
@@ -2220,7 +2248,6 @@ def process_user_request(
                     from_cache=from_cache,
                 )
                 st.session_state._box_cache_key = None
-                st.rerun()
                 return
 
             # --- 2. YAZILI & GÖRSEL/PDF AKIŞI ---
@@ -2333,50 +2360,8 @@ def process_user_request(
                 )
 
             st.session_state._box_cache_key = None
-            st.rerun()
         except Exception as e:
             st.error(f"Yanıt alınırken hata oluştu: {e}")
-
-
-# --- SESSION STATE ---
-if "current_session_id" not in st.session_state:
-    st.session_state.current_session_id = uuid.uuid4().hex[:8]
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-if "active_images" not in st.session_state:
-    st.session_state.active_images = []
-if "active_img_idx" not in st.session_state:
-    st.session_state.active_img_idx = 0
-if "active_tab" not in st.session_state:
-    st.session_state.active_tab = "studio"
-if "selected_mode" not in st.session_state:
-    st.session_state.selected_mode = MODES[0]
-if "selected_provider" not in st.session_state:
-    st.session_state.selected_provider = DEFAULT_PROVIDER if DEFAULT_PROVIDER in PROVIDER_LABELS else "gemini"
-if "split_layout" not in st.session_state:
-    st.session_state.split_layout = "Dengeli"
-if "use_ocr" not in st.session_state:
-    st.session_state.use_ocr = True
-if "use_cache" not in st.session_state:
-    st.session_state.use_cache = True
-if "show_boxes" not in st.session_state:
-    st.session_state.show_boxes = True
-if "pending_prompt" not in st.session_state:
-    st.session_state.pending_prompt = None
-if "pending_audio" not in st.session_state:
-    st.session_state.pending_audio = None
-if "batch_df" not in st.session_state:
-    st.session_state.batch_df = None
-if "batch_json" not in st.session_state:
-    st.session_state.batch_json = None
-if "_box_cache_key" not in st.session_state:
-    st.session_state._box_cache_key = None
-if "_box_cache_val" not in st.session_state:
-    st.session_state._box_cache_val = None
-if "_pdf_truncation_note" not in st.session_state:
-    st.session_state._pdf_truncation_note = None
-if "last_audio_debug" not in st.session_state:
-    st.session_state.last_audio_debug = None
 
 
 # --- SOL KENAR ÇUBUĞU ---
@@ -2451,6 +2436,8 @@ with st.sidebar:
                         st.session_state.selected_mode = mapped_mode
                     st.session_state.active_images = _load_session_images(s["id"])
                     st.session_state.active_img_idx = 0
+                    st.session_state.is_generating = False
+                    st.session_state.pending_request = None
                     st.session_state._box_cache_key = None
                     st.session_state._pdf_truncation_note = None
                     st.session_state.last_audio_debug = None
@@ -2538,11 +2525,12 @@ with st.container(key="topbar"):
 
 
 # ==============================================================================
-# SEKME 1: ANALİZ STÜDYOSU
+# SEKME 1: ANALİZ STÜDÜYOSU
 # ==============================================================================
 if st.session_state.active_tab == "studio":
     has_images = len(st.session_state.active_images) > 0
     has_messages = len(st.session_state.messages) > 0
+    busy = bool(st.session_state.is_generating)
 
     # --- DURUM 1: İLK AÇILIŞ ---
     if not has_images and not has_messages:
@@ -2564,7 +2552,9 @@ if st.session_state.active_tab == "studio":
             )
 
             hero_submission = st.chat_input(
-                "Bir soru sorun, konuşun veya ＋ ile dosya ekleyin..." if SUPPORTS_CHAT_AUDIO else "Bir soru sorun veya ＋ ile dosya ekleyin...",
+                "Yanıt hazırlanıyor, lütfen bekleyin..." if busy else (
+                    "Bir soru sorun, konuşun veya ＋ ile dosya ekleyin..." if SUPPORTS_CHAT_AUDIO else "Bir soru sorun veya ＋ ile dosya ekleyin..."
+                ),
                 **_chat_input_kwargs("hero_chat_input"),
             )
 
@@ -2579,6 +2569,7 @@ if st.session_state.active_tab == "studio":
                         default=st.session_state.selected_mode,
                         key="hero_mode_pills",
                         label_visibility="collapsed",
+                        disabled=busy,
                     )
                     if picked and picked != st.session_state.selected_mode:
                         st.session_state.selected_mode = picked
@@ -2589,9 +2580,9 @@ if st.session_state.active_tab == "studio":
 
                 with cam_col:
                     with st.container(key="hero_cam_wrap"):
-                        with st.popover("◎ Kamera", width="stretch"):
+                        with st.popover("◎ Kamera", width="stretch", disabled=busy):
                             cam_shot = st.camera_input("Belge fotoğrafı çek", key="hero_cam")
-                            if cam_shot is not None and st.button("Görüntüyü Kullan", width="stretch"):
+                            if cam_shot is not None and st.button("Görüntüyü Kullan", width="stretch", disabled=busy):
                                 try:
                                     img = prepare_uploaded_image(cam_shot)
                                     label = f"kamera_{datetime.now().strftime('%H%M%S')}.jpg"
@@ -2605,12 +2596,13 @@ if st.session_state.active_tab == "studio":
                 unsafe_allow_html=True,
             )
 
-            if hero_submission:
-                handle_chat_submission(hero_submission)
-            elif st.session_state.pending_audio is not None:
-                aud_b, aud_m = st.session_state.pending_audio
-                st.session_state.pending_audio = None
-                process_user_request("", [], audio_bytes=aud_b, audio_mime=aud_m)
+            if not busy:
+                if hero_submission:
+                    handle_chat_submission(hero_submission)
+                elif st.session_state.pending_audio is not None:
+                    aud_b, aud_m = st.session_state.pending_audio
+                    st.session_state.pending_audio = None
+                    _queue_request("", [], audio_bytes=aud_b, audio_mime=aud_m)
 
     # --- DURUM 2: METİN SOHBETİ & DOSYASIZ ESKİ OTURUM ---
     elif not has_images and has_messages:
@@ -2626,7 +2618,7 @@ if st.session_state.active_tab == "studio":
                 with top_h_ren:
                     render_session_rename_popover(current_session_title, "hist_rename_input")
                 with top_h2:
-                    st.selectbox("Çalışma Modu", options=MODES, key="selected_mode", label_visibility="collapsed")
+                    st.selectbox("Çalışma Modu", options=MODES, key="selected_mode", label_visibility="collapsed", disabled=busy)
 
                 st.markdown('<hr class="panel-divider"/>', unsafe_allow_html=True)
 
@@ -2654,17 +2646,20 @@ if st.session_state.active_tab == "studio":
                     st.caption("Ön dinlemeli ses kaydı veya ses dosyası yüklemek için soldaki 🎤 Ses butonunu kullanabilirsiniz.")
 
                 chat_submission = st.chat_input(
-                    "Mesajınızı yazın, konuşun veya ＋ ile dosya ekleyin..." if SUPPORTS_CHAT_AUDIO else "Mesajınızı yazın veya ＋ ile dosya ekleyin...",
+                    "Yanıt hazırlanıyor, lütfen bekleyin..." if busy else (
+                        "Mesajınızı yazın, konuşun veya ＋ ile dosya ekleyin..." if SUPPORTS_CHAT_AUDIO else "Mesajınızı yazın veya ＋ ile dosya ekleyin..."
+                    ),
                     **_chat_input_kwargs("history_chat_input"),
                 )
-                if chat_submission:
-                    handle_chat_submission(chat_submission)
-                elif st.session_state.pending_audio is not None:
-                    aud_b, aud_m = st.session_state.pending_audio
-                    st.session_state.pending_audio = None
-                    process_user_request("", [], audio_bytes=aud_b, audio_mime=aud_m)
+                if not busy:
+                    if chat_submission:
+                        handle_chat_submission(chat_submission)
+                    elif st.session_state.pending_audio is not None:
+                        aud_b, aud_m = st.session_state.pending_audio
+                        st.session_state.pending_audio = None
+                        _queue_request("", [], audio_bytes=aud_b, audio_mime=aud_m)
 
-    # --- DURUM 3: DOĞAL UZAYAN & BOYUTLANDIRILABİLİR SPLIT-VIEW STÜDYO ---
+    # --- DURUM 3: SPLIT-VIEW STÜDYO ---
     else:
         with st.container(key="split_controls"):
             sc_l, sc_r = st.columns([2.2, 1.8], vertical_alignment="center")
@@ -2760,14 +2755,14 @@ if st.session_state.active_tab == "studio":
                 with st.container(key="img_toolbar"):
                     t1, t2, t3, t4, t5 = st.columns(5, gap="small")
                     with t1:
-                        if st.button("↻ Döndür", width="stretch"):
+                        if st.button("↻ Döndür", width="stretch", disabled=busy):
                             rotated = rotate_image_90(current_item["image"])
                             st.session_state.active_images[idx]["image"] = rotated
                             _update_persisted_working_image(idx, rotated)
                             st.session_state._box_cache_key = None
                             st.rerun()
                     with t2:
-                        if st.button("◐ Kontrast", width="stretch"):
+                        if st.button("◐ Kontrast", width="stretch", disabled=busy):
                             enhanced = enhance_contrast_clahe(current_item["image"])
                             st.session_state.active_images[idx]["image"] = enhanced
                             _update_persisted_working_image(idx, enhanced)
@@ -2775,7 +2770,7 @@ if st.session_state.active_tab == "studio":
                             st.toast("CLAHE kontrast iyileştirmesi uygulandı.")
                             st.rerun()
                     with t3:
-                        if st.button("◉ Maskele", width="stretch"):
+                        if st.button("◉ Maskele", width="stretch", disabled=busy):
                             masked_img, count = _enhanced_mask_sensitive_info(current_item["image"])
                             st.session_state.active_images[idx]["image"] = masked_img
                             _update_persisted_working_image(idx, masked_img)
@@ -2787,13 +2782,13 @@ if st.session_state.active_tab == "studio":
                             )
                             st.rerun()
                     with t4:
-                        with st.popover("＋ Ekle", width="stretch"):
+                        with st.popover("＋ Ekle", width="stretch", disabled=busy):
                             extra_file = st.file_uploader(
                                 "Görsel veya PDF ekle",
                                 type=["png", "jpg", "jpeg", "webp", "pdf"],
                                 key="studio_extra_file",
                             )
-                            if extra_file is not None and st.button("Ekle", width="stretch"):
+                            if extra_file is not None and st.button("Ekle", width="stretch", disabled=busy):
                                 try:
                                     added = add_uploaded_file_to_session(extra_file)
                                     st.toast(f"{len(added)} dosya eklendi.")
@@ -2801,9 +2796,9 @@ if st.session_state.active_tab == "studio":
                                 except Exception as e:
                                     st.error(f"Dosya okunamadı: {e}")
                     with t5:
-                        with st.popover("◎ Kamera", width="stretch"):
+                        with st.popover("◎ Kamera", width="stretch", disabled=busy):
                             cam_shot = st.camera_input("Fotoğraf çek", key="studio_cam")
-                            if cam_shot is not None and st.button("Kullan", width="stretch"):
+                            if cam_shot is not None and st.button("Kullan", width="stretch", disabled=busy):
                                 try:
                                     img = prepare_uploaded_image(cam_shot)
                                     label = f"kamera_{datetime.now().strftime('%H%M%S')}.jpg"
@@ -2813,13 +2808,13 @@ if st.session_state.active_tab == "studio":
                                     st.error(f"Kamera görüntüsü işlenemedi: {e}")
 
                 c_reset, c_clear = st.columns(2, gap="small")
-                if c_reset.button("Orijinale Dön", key="reset_orig", width="stretch"):
+                if c_reset.button("Orijinale Dön", key="reset_orig", width="stretch", disabled=busy):
                     orig_copy = current_item["original"].copy()
                     st.session_state.active_images[idx]["image"] = orig_copy
                     _update_persisted_working_image(idx, orig_copy)
                     st.session_state._box_cache_key = None
                     st.rerun()
-                if c_clear.button("Görselleri Temizle", key="clear_all_imgs", width="stretch"):
+                if c_clear.button("Görselleri Temizle", key="clear_all_imgs", width="stretch", disabled=busy):
                     st.session_state.active_images = []
                     st.session_state.active_img_idx = 0
                     st.session_state._box_cache_key = None
@@ -2835,11 +2830,10 @@ if st.session_state.active_tab == "studio":
                     if has_messages:
                         render_session_rename_popover(current_session_title, "studio_rename_input")
                 with rh2:
-                    st.selectbox("Çalışma Modu", options=MODES, key="selected_mode", label_visibility="collapsed")
+                    st.selectbox("Çalışma Modu", options=MODES, key="selected_mode", label_visibility="collapsed", disabled=busy)
 
                 st.markdown('<hr class="panel-divider"/>', unsafe_allow_html=True)
 
-                # Sabit yükseklik kaldırıldı — yanıtlar yarıda kesilmeden doğal biçimde aşağı akar
                 if not has_messages:
                     st.markdown('<div class="analysis-h2">Belge hazır</div>', unsafe_allow_html=True)
                     st.markdown(
@@ -2848,18 +2842,15 @@ if st.session_state.active_tab == "studio":
                     )
                     with st.container(key="ghost_actions"):
                         q1, q2, q3 = st.columns(3, gap="small")
-                        if q1.button("Tabloyu Çıkar", width="stretch"):
+                        if q1.button("Tabloyu Çıkar", width="stretch", disabled=busy):
                             st.session_state.selected_mode = "Belge & Tablo"
-                            st.session_state.pending_prompt = "Belgedeki tüm önemli bilgileri ve alanları çıkar."
-                            st.rerun()
-                        if q2.button("Özet & Sorular", width="stretch"):
+                            _queue_request("Belgedeki tüm önemli bilgileri ve alanları çıkar.", [])
+                        if q2.button("Özet & Sorular", width="stretch", disabled=busy):
                             st.session_state.selected_mode = "Ders Notu"
-                            st.session_state.pending_prompt = "Bu belgedeki temel başlıkları özetle ve 2 çalışma sorusu yaz."
-                            st.rerun()
-                        if q3.button("Görselleri Kıyasla", width="stretch"):
+                            _queue_request("Bu belgedeki temel başlıkları özetle ve 2 çalışma sorusu yaz.", [])
+                        if q3.button("Görselleri Kıyasla", width="stretch", disabled=busy):
                             st.session_state.selected_mode = "Çoklu Karşılaştırma"
-                            st.session_state.pending_prompt = "Yüklenen görseller arasındaki ortak noktaları ve farkları karşılaştır."
-                            st.rerun()
+                            _queue_request("Yüklenen görseller arasındaki ortak noktaları ve farkları karşılaştır.", [])
                 else:
                     render_messages_feed()
 
@@ -2872,20 +2863,23 @@ if st.session_state.active_tab == "studio":
                     st.caption("Belge hakkında sesli sormak ve göndermeden önce dinlemek için 🎤 Ses butonunu kullanabilirsiniz.")
 
                 chat_submission = st.chat_input(
-                    "Sorunuzu yazın, konuşun veya ＋ ile dosya ekleyin..." if SUPPORTS_CHAT_AUDIO else "Sorunuzu yazın veya ＋ ile ek dosya yükleyin...",
+                    "Yanıt hazırlanıyor, lütfen bekleyin..." if busy else (
+                        "Sorunuzu yazın, konuşun veya ＋ ile dosya ekleyin..." if SUPPORTS_CHAT_AUDIO else "Sorunuzu yazın veya ＋ ile ek dosya yükleyin..."
+                    ),
                     **_chat_input_kwargs("studio_chat_input"),
                 )
 
-        if chat_submission:
-            handle_chat_submission(chat_submission)
-        elif st.session_state.pending_audio is not None:
-            aud_b, aud_m = st.session_state.pending_audio
-            st.session_state.pending_audio = None
-            process_user_request("", [], audio_bytes=aud_b, audio_mime=aud_m)
-        elif st.session_state.pending_prompt:
-            pending = st.session_state.pending_prompt
-            st.session_state.pending_prompt = None
-            process_user_request(pending, [])
+        if not busy:
+            if chat_submission:
+                handle_chat_submission(chat_submission)
+            elif st.session_state.pending_audio is not None:
+                aud_b, aud_m = st.session_state.pending_audio
+                st.session_state.pending_audio = None
+                _queue_request("", [], audio_bytes=aud_b, audio_mime=aud_m)
+            elif st.session_state.pending_prompt:
+                pending = st.session_state.pending_prompt
+                st.session_state.pending_prompt = None
+                _queue_request(pending, [])
 
 
 # ==============================================================================
@@ -3091,3 +3085,21 @@ elif st.session_state.active_tab == "reports":
                     st.markdown(f.read())
             else:
                 st.info("Henüz `eval/EVAL_REPORT.md` oluşturulmamış. Yukarıdaki **Testi Çalıştır** butonuna basarak canlı üretebilirsin.")
+
+
+# ==============================================================================
+# KUYRUK ÇALIŞTIRICI (BUTON KİLİDİNDEN SONRA İSTEĞİ İŞLER)
+# ==============================================================================
+if st.session_state.is_generating and st.session_state.pending_request is not None:
+    req = st.session_state.pending_request
+    st.session_state.pending_request = None
+    try:
+        process_user_request(
+            user_text=req["user_text"],
+            newly_attached_names=req["attached_names"],
+            audio_bytes=req["audio_bytes"],
+            audio_mime=req["audio_mime"],
+        )
+    finally:
+        st.session_state.is_generating = False
+        st.rerun()

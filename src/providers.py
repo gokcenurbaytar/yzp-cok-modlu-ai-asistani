@@ -1,3 +1,4 @@
+import base64
 import io
 from abc import ABC, abstractmethod
 from PIL import Image
@@ -34,7 +35,7 @@ class GeminiProvider(BaseVLMProvider):
         contents = []
         for img in images:
             buf = io.BytesIO()
-            img.save(buf, format="JPEG", quality=85)
+            img.convert("RGB").save(buf, format="JPEG", quality=85)
             contents.append(
                 types.Part.from_bytes(data=buf.getvalue(), mime_type="image/jpeg")
             )
@@ -45,30 +46,39 @@ class GeminiProvider(BaseVLMProvider):
                 model=GEMINI_MODEL,
                 contents=contents,
             )
-            return response.text
+            return response.text or ""
         except Exception as e:
             return f"[GEMINI API HATASI] Sunucu şu an yanıt veremedi: {e}"
 
 
 class OllamaProvider(BaseVLMProvider):
     def generate(self, prompt: str, images: list[Image.Image]) -> str:
-        image_bytes_list = []
-        for img in images:
-            buf = io.BytesIO()
-            img.save(buf, format="JPEG", quality=85)
-            image_bytes_list.append(buf.getvalue())
+        msg = {
+            "role": "user",
+            "content": prompt,
+        }
 
-        response = ollama.chat(
-            model=OLLAMA_MODEL,
-            messages=[
-                {
-                    "role": "user",
-                    "content": prompt,
-                    "images": image_bytes_list,
-                }
-            ],
-        )
-        return response["message"]["content"]
+        if images:
+            image_b64_list = []
+            for img in images:
+                buf = io.BytesIO()
+                img.convert("RGB").save(buf, format="JPEG", quality=85)
+                b64_str = base64.b64encode(buf.getvalue()).decode("utf-8")
+                image_b64_list.append(b64_str)
+            msg["images"] = image_b64_list
+
+        try:
+            response = ollama.chat(
+                model=OLLAMA_MODEL,
+                messages=[msg],
+                options={
+                    "temperature": 0.1,
+                    "num_predict": 512,
+                },
+            )
+            return response["message"]["content"]
+        except Exception as e:
+            return f"[OLLAMA HATASI] Yerel model yanıt veremedi: {e}"
 
 
 def get_provider(name: str) -> BaseVLMProvider:
