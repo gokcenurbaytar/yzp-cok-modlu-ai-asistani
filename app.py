@@ -456,14 +456,18 @@ st.markdown(
 
     .st-key-hero_controls [data-testid="stPills"] { margin-bottom: 0 !important; }
     .st-key-hero_controls [data-testid="stButtonGroup"] button { font-size: 13.5px !important; min-height: 36px !important; height: 36px !important; color: #CBD5E1 !important; border-color: rgba(255, 255, 255, 0.14) !important; }
-    .st-key-hero_cam_wrap [data-testid="stPopover"] button {
+    .st-key-hero_cam_wrap [data-testid="stPopover"] button,
+    .st-key-hero_aud_wrap [data-testid="stPopover"] button {
         background: rgba(255, 255, 255, 0.03) !important; border: 1px solid rgba(255, 255, 255, 0.14) !important;
         color: #E2E8F0 !important; border-radius: 999px !important; font-size: 13.5px !important;
         padding: 0 1rem !important; min-height: 36px !important; height: 36px !important; white-space: nowrap !important;
     }
     .st-key-hero_cam_wrap [data-testid="stPopover"] button p,
-    .st-key-hero_cam_wrap [data-testid="stPopover"] button span { color: #E2E8F0 !important; }
-    .st-key-hero_cam_wrap [data-testid="stPopover"] button:hover { border-color: rgba(16, 185, 129, 0.50) !important; color: #6EE7B7 !important; }
+    .st-key-hero_cam_wrap [data-testid="stPopover"] button span,
+    .st-key-hero_aud_wrap [data-testid="stPopover"] button p,
+    .st-key-hero_aud_wrap [data-testid="stPopover"] button span { color: #E2E8F0 !important; }
+    .st-key-hero_cam_wrap [data-testid="stPopover"] button:hover,
+    .st-key-hero_aud_wrap [data-testid="stPopover"] button:hover { border-color: rgba(16, 185, 129, 0.50) !important; color: #6EE7B7 !important; }
     .hero-footnote { font-size: 13px; color: #94A3B8; text-align: center; margin-top: 0.9rem; }
 
     /* Dosya yükleme alanı */
@@ -791,18 +795,49 @@ SPLIT_LAYOUTS = {
     "Geniş Analiz": [0.75, 1.45],
 }
 
-SUPPORTS_CHAT_AUDIO = "accept_audio" in inspect.signature(st.chat_input).parameters
+_CHAT_INPUT_PARAMS = inspect.signature(st.chat_input).parameters
+SUPPORTS_CHAT_AUDIO = "accept_audio" in _CHAT_INPUT_PARAMS
+SUPPORTS_CHAT_AUDIO_SR = "audio_sample_rate" in _CHAT_INPUT_PARAMS
+SUPPORTS_AUDIO_INPUT = hasattr(st, "audio_input")
+SUPPORTS_AUDIO_INPUT_SR = (
+    SUPPORTS_AUDIO_INPUT and "sample_rate" in inspect.signature(st.audio_input).parameters
+)
+
+AUDIO_EXTENSIONS = {".wav", ".mp3", ".m4a", ".ogg", ".webm"}
+AUDIO_MIME_MAP = {
+    ".wav": "audio/wav",
+    ".mp3": "audio/mp3",
+    ".m4a": "audio/mp4",
+    ".ogg": "audio/ogg",
+    ".webm": "audio/webm",
+}
+
+
+def _normalize_audio_mime(mime: str | None, filename: str = "") -> str:
+    ext = os.path.splitext(filename or "")[1].lower()
+    if ext in AUDIO_MIME_MAP:
+        return AUDIO_MIME_MAP[ext]
+    m = (mime or "").lower().strip()
+    if m in ("audio/x-wav", "audio/wave", "audio/vnd.wave", ""):
+        return "audio/wav"
+    if m == "audio/mpeg":
+        return "audio/mp3"
+    if m == "audio/x-m4a":
+        return "audio/mp4"
+    return m
 
 
 def _chat_input_kwargs(key: str) -> dict:
     kwargs = {
         "accept_file": "multiple",
-        "file_type": ["png", "jpg", "jpeg", "webp", "pdf"],
+        "file_type": ["png", "jpg", "jpeg", "webp", "pdf", "wav", "mp3", "m4a", "ogg"],
         "key": key,
     }
     if SUPPORTS_CHAT_AUDIO:
-        # Tarayıcının yerel örnekleme hızını korumak Windows/Chromium'da ses bozulmasını önler
         kwargs["accept_audio"] = True
+        if SUPPORTS_CHAT_AUDIO_SR:
+            # Streamlit varsayılanı 16000 Hz'dir; açıkça None vermek tarayıcının yerel hızını (44.1/48 kHz) kullanır
+            kwargs["audio_sample_rate"] = None
     return kwargs
 
 
@@ -1121,7 +1156,13 @@ def _enhanced_mask_sensitive_info(pil_img: Image.Image) -> tuple[Image.Image, in
 
 # --- ÇOK MODLU SES İŞLEME (SESSİZLİK KONTROLÜ + OTOMATİK KAZANÇ + GEMINI) ---
 def _prepare_wav_audio(audio_bytes: bytes) -> tuple[bytes, dict]:
-    """WAV ses kaydını inceler; sessiz kayıtları engeller, kısık kayıtları normalize eder."""
+    """WAV ses kaydını inceler; tamamen boş (0) kayıtları engeller, kısık kayıtları güçlendirir."""
+    if not audio_bytes or len(audio_bytes) < 64:
+        return audio_bytes, {
+            "ok": False,
+            "reason": "Boş ses verisi alındı. '🎤 Ses' butonundan kaydedip önce oynatıcıda dinleyerek gönderebilirsiniz.",
+            "stats": "0 byte",
+        }
     try:
         with wave.open(io.BytesIO(audio_bytes), "rb") as wf:
             n_channels = wf.getnchannels()
@@ -1130,45 +1171,64 @@ def _prepare_wav_audio(audio_bytes: bytes) -> tuple[bytes, dict]:
             n_frames = wf.getnframes()
             raw = wf.readframes(n_frames)
     except Exception:
-        return audio_bytes, {"ok": True, "duration": None, "rms": None, "normalized": False}
+        # MP3/M4A/OGG/WebM gibi WAV olmayan ses dosyalarını doğrudan geçir
+        return audio_bytes, {
+            "ok": True,
+            "duration": None,
+            "rms": None,
+            "normalized": False,
+            "stats": f"{max(1, round(len(audio_bytes) / 1024))} KB (sıkıştırılmış ses)",
+        }
 
     duration = n_frames / float(framerate or 1)
-    if duration < 0.35:
+    if duration < 0.30:
         return audio_bytes, {
             "ok": False,
-            "reason": "Ses kaydı çok kısa (0.35 sn altı). Mikrofona basıp cümleyi bitirdikten sonra durdurun.",
+            "reason": "Ses kaydı çok kısa (0.3 sn altı). Mikrofona basıp cümlenizi bitirdikten sonra durdurun.",
             "duration": round(duration, 2),
+            "stats": f"{framerate} Hz • {n_channels} kanal • {duration:.2f} sn",
         }
 
     if sampwidth == 2:
         arr = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
     elif sampwidth == 1:
         arr = (np.frombuffer(raw, dtype=np.uint8).astype(np.float32) - 128.0) / 128.0
+    elif sampwidth == 4:
+        arr_i32 = np.frombuffer(raw, dtype=np.int32).astype(np.float32) / 2147483648.0
+        arr_f32 = np.frombuffer(raw, dtype=np.float32)
+        arr = arr_f32 if (arr_f32.size and np.isfinite(arr_f32).all() and np.max(np.abs(arr_f32)) <= 2.0) else arr_i32
     else:
-        return audio_bytes, {"ok": True, "duration": round(duration, 1), "rms": None, "normalized": False}
+        return audio_bytes, {
+            "ok": True,
+            "duration": round(duration, 1),
+            "rms": None,
+            "normalized": False,
+            "stats": f"{framerate} Hz • {n_channels} kanal • {sampwidth * 8}-bit • {duration:.1f} sn",
+        }
 
     if n_channels > 1:
         arr = arr.reshape(-1, n_channels).mean(axis=1)
 
     rms = float(np.sqrt(np.mean(arr ** 2))) if arr.size else 0.0
     peak = float(np.max(np.abs(arr))) if arr.size else 0.0
+    stats_str = f"{framerate} Hz • {n_channels} kanal • {sampwidth * 8}-bit • {duration:.1f} sn • tepe={peak:.4f}"
 
-    if peak < 0.005 or rms < 0.001:
+    if peak < 0.0003:
         return audio_bytes, {
             "ok": False,
             "reason": (
-                "Kayıtta konuşma sesi algılanamadı (sessiz veya çok kısık kayıt). "
-                "Tarayıcı adres çubuğundaki kilit/mikrofon ikonundan doğru mikrofonun seçili olduğunu "
-                "kontrol edip alttaki oynatıcıdan kaydınızı dinleyebilirsiniz."
+                "Kayıt tamamen sıfır (dijital sessizlik) olarak geldi. "
+                "Yan taraftaki '🎤 Ses' butonunu (ön dinlemeli kayıt) veya '＋' ile ses dosyası yüklemeyi deneyebilirsiniz."
             ),
             "duration": round(duration, 1),
             "rms": rms,
+            "stats": stats_str,
         }
 
     normalized = False
     out_bytes = audio_bytes
-    if 0 < peak < 0.40:
-        gain = min(0.85 / peak, 10.0)
+    if 0 < peak < 0.50:
+        gain = min(0.85 / peak, 25.0)
         boosted = np.clip(arr * gain, -1.0, 1.0)
         int16_out = (boosted * 32767.0).astype(np.int16)
         buf = io.BytesIO()
@@ -1179,8 +1239,15 @@ def _prepare_wav_audio(audio_bytes: bytes) -> tuple[bytes, dict]:
             wf_out.writeframes(int16_out.tobytes())
         out_bytes = buf.getvalue()
         normalized = True
+        stats_str += f" • kazanç x{gain:.1f}"
 
-    return out_bytes, {"ok": True, "duration": round(duration, 1), "rms": rms, "normalized": normalized}
+    return out_bytes, {
+        "ok": True,
+        "duration": round(duration, 1),
+        "rms": rms,
+        "normalized": normalized,
+        "stats": stats_str,
+    }
 
 
 def _generate_with_audio_gemini(
@@ -1217,7 +1284,7 @@ def _generate_with_audio_gemini(
 
     contents = [
         prompt_text,
-        types.Part.from_bytes(data=audio_bytes, mime_type=mime_type or "audio/wav"),
+        types.Part.from_bytes(data=audio_bytes, mime_type=_normalize_audio_mime(mime_type)),
     ]
     for img in images:
         buf = io.BytesIO()
@@ -1643,6 +1710,7 @@ def start_new_chat():
     st.session_state.active_images = []
     st.session_state.active_img_idx = 0
     st.session_state.pending_prompt = None
+    st.session_state.pending_audio = None
     st.session_state._box_cache_key = None
     st.session_state._pdf_truncation_note = None
     st.session_state.batch_df = None
@@ -1666,6 +1734,37 @@ def open_fullscreen_viewer(display_img: Image.Image, raw_img: Image.Image, title
         )
     shown = display_img if view_opt == "OCR Çerçeveli" else raw_img
     st.image(shown, width="stretch")
+
+
+def render_voice_recorder_popover(key_prefix: str):
+    """Ön dinlemeli ve yerel örnekleme hızlı (sample_rate=None) ses kayıt penceresi."""
+    with st.popover("🎤 Ses", width="stretch"):
+        if SUPPORTS_AUDIO_INPUT:
+            ai_kwargs = {"key": f"{key_prefix}_audio_widget"}
+            if SUPPORTS_AUDIO_INPUT_SR:
+                ai_kwargs["sample_rate"] = None
+            recorded = st.audio_input("Mikrofona basıp konuşun", **ai_kwargs)
+            if recorded is not None:
+                if st.button("Sesi Gönder", key=f"{key_prefix}_send_audio", type="primary", width="stretch"):
+                    st.session_state.pending_audio = (
+                        recorded.getvalue(),
+                        _normalize_audio_mime(getattr(recorded, "type", None), "kayit.wav"),
+                    )
+                    st.rerun()
+        else:
+            st.caption("Bu Streamlit sürümünde yerleşik ses kaydedici yok; aşağıdan ses dosyası yükleyebilirsiniz.")
+        st.divider()
+        up_aud = st.file_uploader(
+            "veya ses dosyası yükle",
+            type=["wav", "mp3", "m4a", "ogg"],
+            key=f"{key_prefix}_audio_file",
+        )
+        if up_aud is not None and st.button("Ses Dosyasını Gönder", key=f"{key_prefix}_send_file", width="stretch"):
+            st.session_state.pending_audio = (
+                up_aud.getvalue(),
+                _normalize_audio_mime(getattr(up_aud, "type", None), up_aud.name),
+            )
+            st.rerun()
 
 
 def render_session_rename_popover(current_title: str, input_key: str):
@@ -1890,6 +1989,8 @@ def render_messages_feed():
         with st.expander("🎤 Son Mikrofon Kaydını Dinle / Teşhis", expanded=dbg.get("warn", False)):
             if dbg.get("message"):
                 st.warning(dbg["message"])
+            if dbg.get("stats"):
+                st.caption(f"Ses teşhisi: {dbg['stats']}")
             st.audio(dbg["bytes"], format=dbg.get("mime", "audio/wav"))
 
     if (
@@ -1925,10 +2026,18 @@ def render_messages_feed():
 
 
 def handle_chat_submission(submission):
-    """Metin, dosya(lar) ve ses kaydını tek noktadan toplar."""
+    """Metin, dosya(lar) ve ses kaydını/dosyasını tek noktadan toplar."""
     attached_names = []
+    uploaded_audio_bytes = None
+    uploaded_audio_mime = "audio/wav"
+
     if getattr(submission, "files", None):
         for f in submission.files:
+            ext = os.path.splitext(f.name or "")[1].lower()
+            if ext in AUDIO_EXTENSIONS:
+                uploaded_audio_bytes = f.getvalue()
+                uploaded_audio_mime = _normalize_audio_mime(getattr(f, "type", None), f.name)
+                continue
             try:
                 attached_names.extend(add_uploaded_file_to_session(f))
             except Exception as e:
@@ -1939,12 +2048,21 @@ def handle_chat_submission(submission):
 
     if audio_file is not None:
         audio_bytes = audio_file.getvalue()
-        audio_mime = getattr(audio_file, "type", None) or "audio/wav"
+        audio_mime = _normalize_audio_mime(getattr(audio_file, "type", None), getattr(audio_file, "name", "kayit.wav"))
         process_user_request(
             user_text=user_text,
             newly_attached_names=attached_names,
             audio_bytes=audio_bytes,
             audio_mime=audio_mime,
+        )
+        return
+
+    if uploaded_audio_bytes is not None:
+        process_user_request(
+            user_text=user_text,
+            newly_attached_names=attached_names,
+            audio_bytes=uploaded_audio_bytes,
+            audio_mime=uploaded_audio_mime,
         )
         return
 
@@ -2010,8 +2128,11 @@ def process_user_request(
                         "mime": audio_mime,
                         "warn": True,
                         "message": audio_info.get("reason", "Ses kaydı okunamadı."),
+                        "stats": audio_info.get("stats", ""),
                     }
                     st.warning(audio_info.get("reason", "Ses kaydı okunamadı."))
+                    if audio_info.get("stats"):
+                        st.caption(f"Ses teşhisi: {audio_info['stats']}")
                     st.audio(audio_bytes, format=audio_mime)
                     return
 
@@ -2020,6 +2141,7 @@ def process_user_request(
                     "mime": audio_mime,
                     "warn": False,
                     "message": None,
+                    "stats": audio_info.get("stats", ""),
                 }
 
                 mode_guide = (
@@ -2241,6 +2363,8 @@ if "show_boxes" not in st.session_state:
     st.session_state.show_boxes = True
 if "pending_prompt" not in st.session_state:
     st.session_state.pending_prompt = None
+if "pending_audio" not in st.session_state:
+    st.session_state.pending_audio = None
 if "batch_df" not in st.session_state:
     st.session_state.batch_df = None
 if "batch_json" not in st.session_state:
@@ -2447,7 +2571,7 @@ if st.session_state.active_tab == "studio":
             st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
 
             with st.container(key="hero_controls"):
-                m_col, cam_col = st.columns([4.45, 1.05], gap="small", vertical_alignment="center")
+                m_col, aud_col, cam_col = st.columns([3.85, 0.90, 0.95], gap="small", vertical_alignment="center")
                 with m_col:
                     picked = st.pills(
                         "Çalışma Modu",
@@ -2458,6 +2582,10 @@ if st.session_state.active_tab == "studio":
                     )
                     if picked and picked != st.session_state.selected_mode:
                         st.session_state.selected_mode = picked
+
+                with aud_col:
+                    with st.container(key="hero_aud_wrap"):
+                        render_voice_recorder_popover("hero")
 
                 with cam_col:
                     with st.container(key="hero_cam_wrap"):
@@ -2472,14 +2600,17 @@ if st.session_state.active_tab == "studio":
                                 except Exception as e:
                                     st.error(f"Kamera görüntüsü işlenemedi: {e}")
 
-            formats_note = "Metin · Ses · PNG · JPG · WEBP · PDF" if SUPPORTS_CHAT_AUDIO else "Metin · PNG · JPG · WEBP · PDF"
             st.markdown(
-                f'<div class="hero-footnote">Dosya zorunlu değil &nbsp;•&nbsp; {formats_note}</div>',
+                '<div class="hero-footnote">Dosya zorunlu değil &nbsp;•&nbsp; Metin · Ses (WAV/MP3/M4A) · PNG · JPG · WEBP · PDF</div>',
                 unsafe_allow_html=True,
             )
 
             if hero_submission:
                 handle_chat_submission(hero_submission)
+            elif st.session_state.pending_audio is not None:
+                aud_b, aud_m = st.session_state.pending_audio
+                st.session_state.pending_audio = None
+                process_user_request("", [], audio_bytes=aud_b, audio_mime=aud_m)
 
     # --- DURUM 2: METİN SOHBETİ & DOSYASIZ ESKİ OTURUM ---
     elif not has_images and has_messages:
@@ -2515,12 +2646,23 @@ if st.session_state.active_tab == "studio":
                 render_messages_feed()
                 st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
 
+                hc_a, hc_b = st.columns([1.0, 4.2], gap="small", vertical_alignment="center")
+                with hc_a:
+                    with st.container(key="hero_aud_wrap"):
+                        render_voice_recorder_popover("hist")
+                with hc_b:
+                    st.caption("Ön dinlemeli ses kaydı veya ses dosyası yüklemek için soldaki 🎤 Ses butonunu kullanabilirsiniz.")
+
                 chat_submission = st.chat_input(
                     "Mesajınızı yazın, konuşun veya ＋ ile dosya ekleyin..." if SUPPORTS_CHAT_AUDIO else "Mesajınızı yazın veya ＋ ile dosya ekleyin...",
                     **_chat_input_kwargs("history_chat_input"),
                 )
                 if chat_submission:
                     handle_chat_submission(chat_submission)
+                elif st.session_state.pending_audio is not None:
+                    aud_b, aud_m = st.session_state.pending_audio
+                    st.session_state.pending_audio = None
+                    process_user_request("", [], audio_bytes=aud_b, audio_mime=aud_m)
 
     # --- DURUM 3: DOĞAL UZAYAN & BOYUTLANDIRILABİLİR SPLIT-VIEW STÜDYO ---
     else:
@@ -2721,7 +2863,14 @@ if st.session_state.active_tab == "studio":
                 else:
                     render_messages_feed()
 
-                st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+                st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+                sc_a, sc_b = st.columns([1.0, 3.8], gap="small", vertical_alignment="center")
+                with sc_a:
+                    with st.container(key="hero_aud_wrap"):
+                        render_voice_recorder_popover("studio")
+                with sc_b:
+                    st.caption("Belge hakkında sesli sormak ve göndermeden önce dinlemek için 🎤 Ses butonunu kullanabilirsiniz.")
+
                 chat_submission = st.chat_input(
                     "Sorunuzu yazın, konuşun veya ＋ ile dosya ekleyin..." if SUPPORTS_CHAT_AUDIO else "Sorunuzu yazın veya ＋ ile ek dosya yükleyin...",
                     **_chat_input_kwargs("studio_chat_input"),
@@ -2729,6 +2878,10 @@ if st.session_state.active_tab == "studio":
 
         if chat_submission:
             handle_chat_submission(chat_submission)
+        elif st.session_state.pending_audio is not None:
+            aud_b, aud_m = st.session_state.pending_audio
+            st.session_state.pending_audio = None
+            process_user_request("", [], audio_bytes=aud_b, audio_mime=aud_m)
         elif st.session_state.pending_prompt:
             pending = st.session_state.pending_prompt
             st.session_state.pending_prompt = None
